@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pato — Dashboard & Home</title>
+
+  <!-- Bootstrap (for layout & modals) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --accent: #ff4400;
+      --bg-dark: #071021;
+      --muted: #94A3B8;
+      --card-bg: rgba(255,255,255,0.03);
+      --glass: rgba(255,255,255,0.04);
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, system-ui, sans-serif;
+      background: linear-gradient(180deg,#ffffff 0%, #071627 60%);
+      color: #e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* HEADER / NAV */
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));
+      backdrop-filter: blur(6px);
+      padding: 10px 18px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      border-bottom:1px solid rgba(0, 0, 0, 0.03);
+    }
+    .brand {display:flex;gap:12px;align-items:center}
+    .logo{
+      width:48px;height:48px;border-radius:10px;background:var(--accent);display:grid;place-items:center;font-weight:800;color:#081220;
+      box-shadow: 0 8px 20px rgba(255,107,53,0.16);
+    }
+    .nav-actions{display:flex;gap:8px;align-items:center}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.03);color:var(--muted)}
+
+    /* LAYOUT */
+    .container-main{max-width:1200px;margin:20px auto;padding:0 16px 80px}
+
+    /* HERO (carousel) */
+    .carousel-item img{width:100%;height:70vh;object-fit:cover}
+    .hero-overlay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+    .hero-content{position:absolute;left:10%;top:20%;z-index:5;max-width:520px;pointer-events:auto}
+    .hero-card{background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.1)); padding:20px;border-radius:14px;box-shadow:0 12px 32px rgba(2,6,23,0.6)}
+    .hero-card h1{font-size:clamp(22px,3.6vw,40px);margin:0 0 8px;color:white}
+    .hero-card p{color:var(--muted);margin:0 0 12px}
+
+    /* FIXED BACKGROUNDS (parallax-like) */
+    .fixed-section{
+      min-height:360px;
+      display:flex;align-items:center;justify-content:center;
+      color:white;text-align:center;padding:60px 20px;border-radius:12px;margin:24px 0;
+      background-size:cover;background-position:center;background-attachment:fixed; position:relative; overflow:hidden;
+    }
+    .fixed-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.2),rgba(0,0,0,0.45));border-radius:12px}
+    .fixed-section h2{position:relative;z-index:2;font-size:clamp(20px,3vw,36px)}
+    .fixed-section p{position:relative;z-index:2;color:rgba(255,255,255,0.85)}
+
+    /* DASHBOARD */
+    .dashboard {
+      background: var(--card-bg);
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 20px;
+      color: #e6eef8;
+    }
+    .table thead th{border-bottom:1px solid rgba(255,255,255,0.06)}
+    .item-img{width:72px;height:56px;object-fit:cover;border-radius:8px}
+    .muted{color:var(--muted);font-size:0.95rem}
+
+    /* FORMS */
+    .form-card{background:rgba(255,255,255,0.03);padding:16px;border-radius:12px}
+
+    /* pagination */
+    .pagination .page-link{background:transparent;color:#e6eef8;border:1px solid rgba(255,255,255,0.04)}
+
+    /* responsive tweaks */
+    @media (max-width:720px){
+      .hero-content{left:6%;top:12%;max-width:300px}
+      .carousel-item img{height:50vh}
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">P</div>
+      <div>
+        <div style="font-weight:700">Pato Dashboard</div>
+        <div class="muted" style="font-size:12px">لوحة تحكم إدارة المطعم</div>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <button class="btn btn-sm btn-outline-light me-1" id="show-home">عرض الصفحة الرئيسية</button>
+      <button class="btn btn-sm btn-ghost" id="show-dashboard">فتح الداشبورد</button>
+      <button class="btn btn-sm btn-primary" id="openCreate">إضافة عنصر جديد</button>
+    </div>
+  </div>
+
+  <main class="container-main">
+
+    <!-- HOME AREA -->
+    <section id="homeView">
+      <!-- Carousel (uses your images) -->
+      <div id="hero" class="position-relative mb-4">
+        <div id="carouselPato" class="carousel slide" data-bs-ride="carousel">
+          <div class="carousel-inner">
+            <div class="carousel-item active">
+              <img src="img/bg-event-01.jpg" class="d-block w-100" alt="hero1">
+            </div>
+            <div class="carousel-item">
+              <img src="img/bg-event-03.jpg" class="d-block w-100" alt="hero2">
+            </div>
+            <div class="carousel-item">
+              <img src="img/bg-event-02.jpg" class="d-block w-100" alt="hero3">
+            </div>
+          </div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#carouselPato" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#carouselPato" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+          </button>
+        </div>
+
+        <div class="hero-overlay">
+          <div class="hero-content">
+            <div class="hero-card">
+              <h1>Pato — نكهات تجيبك تاني</h1>
+              <p>أشهى الوصفات الطازجة مع أجواء دافئة. احجز واستمتع بتجربة لا تُنسى.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-warning btn-sm">عرض القائمة</button>
+                <button class="btn btn-outline-light btn-sm" id="scrollToGallery">المعرض</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fixed background sections (use the images you provided) -->
+      <div class="fixed-section" style="background-image:url('img/bg-cover-video-01.jpg')">
+        <div class="fixed-overlay"></div>
+        <div>
+          <h2>أجواء ممتعة</h2>
+          <p>استمتع بوجبتك في مكان صممناه خصيصًا ليشعرك بالراحة والخصوصية.</p>
+        </div>
+      </div>
+
+      <div class="fixed-section" style="background-image:url('img/bg-cover-video-02.jpg')">
+        <div class="fixed-overlay"></div>
+        <div>
+          <h2>نكهات مبتكرة</h2>
+          <p>مزيج من المكونات الطازجة والوصفات الخاصة.</p>
+        </div>
+      </div>
+
+      <!-- Gallery -->
+      <section id="gallery" class="mb-4">
+        <div class="card form-card">
+          <div class="card-body">
+            <h3 class="card-title">المعرض</h3>
+            <div class="row g-3" id="homeGallery">
+             <script>
+  const galleryImages = [
+    "img\photo-gallery-01.jpg",
+    "img\photo-gallery-02.jpg",
+    "img\photo-gallery-03.jpg",
+    "img\photo-gallery-04.jpg",
+    "img\photo-gallery-05.jpg",
+  ];
+
+  const galleryContainer = document.getElementById("homeGallery");
+
+  galleryImages.forEach(src => {
+    const col = document.createElement("div");
+    col.className = "col-md-4 col-sm-6";
+    col.innerHTML = `
+      <img src="${src}" alt="Dish" class="img-fluid rounded shadow">
+    `;
+    galleryContainer.appendChild(col);
+  });
+</script>
+
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- DASHBOARD AREA -->
+    <section id="dashboardView" style="display:none">
+      <div class="dashboard">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="m-0">قائمة العناصر — CRUD</h4>
+          <div>
+            <input id="searchInput" type="search" class="form-control form-control-sm" placeholder="ابحث بالاسم..." style="width:200px;display:inline-block">
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-dark table-striped align-middle">
+            <thead>
+              <tr>
+                <th>صورة</th>
+                <th>الاسم</th>
+                <th>الوصف</th>
+                <th>السعر</th>
+                <th>خيارات</th>
+              </tr>
+            </thead>
+            <tbody id="itemsTableBody">
+              <!-- rows by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- pagination -->
+        <nav>
+          <ul class="pagination justify-content-center" id="pagination"></ul>
+        </nav>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+  <!-- Create / Edit Modal -->
+  <div class="modal fade" id="formModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content bg-dark text-light">
+        <div class="modal-header">
+          <h5 class="modal-title" id="formModalTitle">إضافة عنصر جديد</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="itemForm">
+            <input type="hidden" id="itemId">
+            <div class="mb-3">
+              <label class="form-label">اسم العنصر</label>
+              <input class="form-control" id="itemName" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">وصف</label>
+              <textarea class="form-control" id="itemDesc" rows="3"></textarea>
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label">السعر (جنيه)</label>
+                <input class="form-control" id="itemPrice" type="number" step="0.01" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label">مسار الصورة (src)</label>
+                <input class="form-control" id="itemImg" placeholder="مثال: 357ddcee-39a4-4f5f-9fa2-4ab878e72d4d.png" required>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button class="btn btn-primary" id="saveItemBtn">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Details Modal -->
+  <div class="modal fade" id="detailsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark text-light">
+        <div class="modal-header">
+          <h5 class="modal-title">تفاصيل العنصر</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="detailsBody">
+          <!-- filled by JS -->
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm -->
+  <div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark text-light">
+        <div class="modal-header">
+          <h5 class="modal-title">تأكيد الحذف</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          هل أنت متأكد أنك تريد حذف هذا العنصر؟
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button class="btn btn-danger" id="confirmDeleteBtn">حذف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* ====== Data storage (localStorage) ====== */
+    const STORAGE_KEY = 'pato_items_v1';
+
+    // sample initial data (will be used if localStorage empty)
+    const sampleItems = [
+      { id: idGen(), name: 'باتو سبيشال', desc: 'طبق اليوم المميز', price: 120, img: '357ddcee-39a4-4f5f-9fa2-4ab878e72d4d.png' },
+      { id: idGen(), name: 'سلطة منعشة', desc: 'خضار طازجة وصوص خاص', price: 45, img: '6ad4a2d0-4b48-4160-b341-e138bb91b533.png' },
+      { id: idGen(), name: 'حلويات اليوم', desc: 'تحلية مميزة لختام الوجبة', price: 35, img: '4539e130-b6ec-4f50-9250-5a2c259aefad.png' },
+      // repeated to make page longer
+      { id: idGen(), name: 'بيتزا مارغريتا', desc: 'جبنة وموزاريلا وطماطم', price: 95, img: '357ddcee-39a4-4f5f-9fa2-4ab878e72d4d.png' },
+      { id: idGen(), name: 'برجر لحم', desc: 'برجر مشوي مع بطاطس', price: 85, img: '6ad4a2d0-4b48-4160-b341-e138bb91b533.png' },
+      { id: idGen(), name: 'رول سوشي', desc: 'مجموعه من السوشي الطازج', price: 150, img: '4539e130-b6ec-4f50-9250-5a2c259aefad.png' }
+    ];
+
+    function idGen(){ return 'i_'+Math.random().toString(36).slice(2,9) }
+
+    function loadItems(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw){
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleItems));
+        return sampleItems.slice();
+      }
+      try{
+        return JSON.parse(raw);
+      }catch(e){
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleItems));
+        return sampleItems.slice();
+      }
+    }
+
+    function saveItems(items){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    /* ====== UI state ====== */
+    let items = loadItems();
+    let currentPage = 1;
+    const pageSize = 4;
+    let deletingId = null;
+
+    /* ====== DOM refs & bootstrap modals ====== */
+    const dashboardView = document.getElementById('dashboardView');
+    const homeView = document.getElementById('homeView');
+    const itemsTableBody = document.getElementById('itemsTableBody');
+    const paginationEl = document.getElementById('pagination');
+    const searchInput = document.getElementById('searchInput');
+    const homeGallery = document.getElementById('homeGallery');
+
+    const formModalEl = document.getElementById('formModal');
+    const formModal = new bootstrap.Modal(formModalEl);
+    const detailsModal = new bootstrap.Modal(document.getElementById('detailsModal'));
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+
+    /* ====== initial render ====== */
+    renderGallery();
+    renderTable();
+    renderPagination();
+
+    /* ====== navigation buttons ====== */
+    document.getElementById('show-dashboard').addEventListener('click', ()=>{
+      showDashboard();
+    });
+    document.getElementById('show-home').addEventListener('click', ()=>{
+      showHome();
+    });
+    document.getElementById('openCreate').addEventListener('click', ()=>{
+      openCreateForm();
+    });
+    document.getElementById('scrollToGallery').addEventListener('click', ()=>{
+      document.getElementById('gallery').scrollIntoView({behavior:'smooth'});
+    });
+
+    searchInput.addEventListener('input', ()=>{
+      currentPage = 1;
+      renderTable();
+      renderPagination();
+    });
+
+    /* ====== CRUD functions ====== */
+    function getFiltered(){
+      const q = searchInput.value.trim().toLowerCase();
+      if(!q) return items.slice();
+      return items.filter(it => (it.name||'').toLowerCase().includes(q) || (it.desc||'').toLowerCase().includes(q));
+    }
+
+    function renderTable(){
+      const list = getFiltered();
+      const start = (currentPage-1)*pageSize;
+      const pageItems = list.slice(start, start+pageSize);
+
+      itemsTableBody.innerHTML = '';
+      if(pageItems.length === 0){
+        itemsTableBody.innerHTML = '<tr><td colspan="5" class="text-center muted">لا توجد عناصر</td></tr>';
+        return;
+      }
+
+      pageItems.forEach(it=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><img src="${it.img}" class="item-img" alt=""></td>
+          <td>${escapeHtml(it.name)}</td>
+          <td class="muted">${escapeHtml(it.desc)}</td>
+          <td>${it.price} ج.م</td>
+          <td>
+            <div class="btn-group" role="group">
+              <button class="btn btn-sm btn-outline-info" onclick="showDetails('${it.id}')">عرض</button>
+              <button class="btn btn-sm btn-outline-warning" onclick="openEditForm('${it.id}')">تعديل</button>
+              <button class="btn btn-sm btn-outline-danger" onclick="askDelete('${it.id}')">حذف</button>
+            </div>
+          </td>`;
+        itemsTableBody.appendChild(tr);
+      });
+    }
+
+    function renderPagination(){
+      const list = getFiltered();
+      const pages = Math.max(1, Math.ceil(list.length / pageSize));
+      paginationEl.innerHTML = '';
+
+      // previous
+      const prevLi = document.createElement('li');
+      prevLi.className = 'page-item ' + (currentPage===1 ? 'disabled':'');
+      prevLi.innerHTML = `<a class="page-link" href="#" tabindex="-1">السابق</a>`;
+      prevLi.addEventListener('click', (e)=>{ e.preventDefault(); if(currentPage>1){ currentPage--; renderTable(); renderPagination(); }});
+      paginationEl.appendChild(prevLi);
+
+      for(let p=1;p<=pages;p++){
+        const li = document.createElement('li');
+        li.className = 'page-item ' + (p===currentPage ? 'active':'');
+        li.innerHTML = `<a class="page-link" href="#">${p}</a>`;
+        li.addEventListener('click', (e)=>{ e.preventDefault(); currentPage = p; renderTable(); renderPagination(); });
+        paginationEl.appendChild(li);
+      }
+
+      const nextLi = document.createElement('li');
+      nextLi.className = 'page-item ' + (currentPage===pages ? 'disabled':'');
+      nextLi.innerHTML = `<a class="page-link" href="#">التالي</a>`;
+      nextLi.addEventListener('click', (e)=>{ e.preventDefault(); if(currentPage<pages){ currentPage++; renderTable(); renderPagination(); }});
+      paginationEl.appendChild(nextLi);
+    }
+
+    function addItem(data){
+      data.id = idGen();
+      items.unshift(data);
+      saveItems(items);
+      renderTable();
+      renderPagination();
+      renderGallery();
+    }
+
+    function updateItem(id, data){
+      const idx = items.findIndex(x=>x.id===id);
+      if(idx>=0){
+        items[idx] = Object.assign({id}, data);
+        saveItems(items);
+        renderTable();
+        renderGallery();
+      }
+    }
+
+    function deleteItem(id){
+      items = items.filter(x=>x.id!==id);
+      saveItems(items);
+      renderTable();
+      renderPagination();
+      renderGallery();
+    }
+
+    /* ====== details & modals ====== */
+    function showDetails(id){
+      const it = items.find(x=>x.id===id);
+      if(!it) return;
+      const body = document.getElementById('detailsBody');
+      body.innerHTML = `
+        <div class="text-center mb-3"><img src="${it.img}" alt="" style="max-width:220px;border-radius:10px"></div>
+        <h5>${escapeHtml(it.name)}</h5>
+        <p class="muted">${escapeHtml(it.desc)}</p>
+        <p><strong>السعر:</strong> ${it.price} ج.م</p>
+      `;
+      detailsModal.show();
+    }
+
+    // Create / Edit form handling
+    const itemForm = document.getElementById('itemForm');
+    const itemIdInput = document.getElementById('itemId');
+    const itemNameInput = document.getElementById('itemName');
+    const itemDescInput = document.getElementById('itemDesc');
+    const itemPriceInput = document.getElementById('itemPrice');
+    const itemImgInput = document.getElementById('itemImg');
+    const formModalTitle = document.getElementById('formModalTitle');
+    const saveItemBtn = document.getElementById('saveItemBtn');
+
+    function openCreateForm(){
+      itemForm.reset();
+      itemIdInput.value = '';
+      formModalTitle.textContent = 'إضافة عنصر جديد';
+      saveItemBtn.textContent = 'إضافة';
+      formModal.show();
+    }
+
+    function openEditForm(id){
+      const it = items.find(x=>x.id===id);
+      if(!it) return;
+      itemIdInput.value = it.id;
+      itemNameInput.value = it.name;
+      itemDescInput.value = it.desc;
+      itemPriceInput.value = it.price;
+      itemImgInput.value = it.img;
+      formModalTitle.textContent = 'تعديل العنصر';
+      saveItemBtn.textContent = 'حفظ التعديلات';
+      formModal.show();
+    }
+
+    saveItemBtn.addEventListener('click', ()=>{
+      const id = itemIdInput.value;
+      const data = {
+        name: itemNameInput.value.trim() || 'عنصر جديد',
+        desc: itemDescInput.value.trim() || '',
+        price: parseFloat(itemPriceInput.value) || 0,
+        img: itemImgInput.value.trim() || '357ddcee-39a4-4f5f-9fa2-4ab878e72d4d.png'
+      };
+      if(id){
+        updateItem(id, data);
+      } else {
+        addItem(data);
+      }
+      formModal.hide();
+    });
+
+    /* Delete flow */
+    function askDelete(id){
+      deletingId = id;
+      deleteModal.show();
+    }
+    document.getElementById('confirmDeleteBtn').addEventListener('click', ()=>{
+      if(deletingId){
+        deleteItem(deletingId);
+        deletingId = null;
+      }
+      deleteModal.hide();
+    });
+
+    /* ====== gallery rendering ====== */
+    function renderGallery(){
+      const sampleImgs = [
+        '357ddcee-39a4-4f5f-9fa2-4ab878e72d4d.png',
+        '6ad4a2d0-4b48-4160-b341-e138bb91b533.png',
+        '4539e130-b6ec-4f50-9250-5a2c259aefad.png'
+      ];
+      // include thumbnails for items too
+      const list = items.slice(0, 9);
+      const imgs = list.map(it=>it.img).concat(sampleImgs);
+      homeGallery.innerHTML = '';
+      imgs.slice(0,9).forEach(src=>{
+        const col = document.createElement('div');
+        col.className = 'col-6 col-md-4';
+        col.innerHTML = `<img src="${src}" class="img-fluid rounded" style="height:160px; object-fit:cover">`;
+        homeGallery.appendChild(col);
+      });
+    }
+
+    /* helper escape */
+    function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g, (m)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]); }
+
+    /* helper idGen (same as earlier) */
+    function idGen(){ return 'i_'+Math.random().toString(36).slice(2,9) }
+
+    /* ====== show/hide views ====== */
+    function showDashboard(){
+      homeView.style.display = 'none';
+      dashboardView.style.display = '';
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    function showHome(){
+      dashboardView.style.display = 'none';
+      homeView.style.display = '';
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    // allow double-click on hero image to open create quickly
+    document.querySelectorAll('.carousel-item img').forEach(img=>{
+      img.addEventListener('dblclick', openCreateForm);
+    });
+
+    // initial: show home
+    showHome();
+
+    // expose some functions to global for inline onclicks
+    window.openCreateForm = openCreateForm;
+    window.openEditForm = openEditForm;
+    window.showDetails = showDetails;
+    window.askDelete = askDelete;
+
+  </script>
+
+</body>
+</html>
